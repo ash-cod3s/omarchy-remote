@@ -1,13 +1,16 @@
-# Screenshots (placeholders)
+# Screenshots
 
-Add screenshots before public release (do not include personal IPs, device names, tokens, or private network details).
+Sanitized UI screenshots for the public README. These images intentionally avoid personal IPs, SSIDs, device names, tokens, and private network details.
 
-Suggested captures:
-- `dashboard-mobile.png` — main dashboard (Jade Horse UI)
-- `media-controls.png` — Now Playing / media controls
-- `pairing-screen.png` — pairing screen
-- `power-confirmation.png` — power confirmation modal
+## Files
 
-Recommended sanitization:
-- Blur or replace LAN IP/URL, hostnames, device names, Wi-Fi SSID, and any personal media titles if needed.
-- Use a demo browser tab/title where possible.
+- `dashboard-mobile.webp` — Main mobile dashboard (status cards + Now Playing)
+- `media-controls.webp` — Media controls / Now Playing + volume
+- `quick-launch.webp` — Approved quick-launch apps
+- `power-actions.webp` — Power actions with confirmation messaging
+
+## Notes
+
+- Keep screenshots sanitized before publishing.
+- Prefer demo media titles and generic host/network labels.
+- Do not include pairing codes, tokens, device IDs, or personal filesystem content.

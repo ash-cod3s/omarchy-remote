@@ -99,14 +99,23 @@ See [docs/troubleshooting.md](docs/troubleshooting.md).
 
 ## Screenshots
 
-Screenshots are intentionally not included yet. Add sanitized images before publishing:
+<p align="center">
+  <img src="docs/screenshots/dashboard-mobile.webp" alt="Omarchy Remote dashboard on mobile" width="32%" />
+  <img src="docs/screenshots/media-controls.webp" alt="Now Playing media controls" width="32%" />
+  <img src="docs/screenshots/power-actions.webp" alt="Power actions panel" width="32%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/quick-launch.webp" alt="Quick launch apps panel" width="32%" />
+</p>
 
-- `docs/screenshots/dashboard-mobile.png`
-- `docs/screenshots/media-controls.png`
-- `docs/screenshots/pairing-screen.png`
-- `docs/screenshots/power-confirmation.png`
+| Screenshot | What it shows |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard-mobile.webp) | **Dashboard** — live system status and Now Playing in the Jade Horse mobile UI. |
+| ![Media controls](docs/screenshots/media-controls.webp) | **Media controls** — MPRIS playback controls, track progress, and volume. |
+| ![Quick launch](docs/screenshots/quick-launch.webp) | **Quick launch** — approved app launchers (Brave, File Manager, Terminal, VLC, YouTube Music). |
+| ![Power actions](docs/screenshots/power-actions.webp) | **Power actions** — suspend/restart/shutdown with explicit confirmations. |
 
-(See `docs/screenshots/README.md`.)
+> Screenshots are sanitized for public sharing (no personal IP/SSID/device identifiers).
 
 ## Security
 
