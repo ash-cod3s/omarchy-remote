@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Omarchy Remote Bridge</title>
+<style>
+body{font:14px system-ui,sans-serif;background:#1a2421;color:#e7efe9;margin:0;padding:14px;min-width:320px}
+label{display:block;margin:10px 0 4px;color:#aab8b0;font-size:12px}
+input{width:100%;padding:10px;border-radius:8px;border:1px solid #3a4a42;background:#111a17;color:#e7efe9;box-sizing:border-box}
+button{margin-top:12px;padding:10px 12px;border-radius:8px;border:0;background:#8bb59b;color:#102018;font-weight:700;cursor:pointer}
+.small{font-size:12px;color:#aab8b0;line-height:1.5;margin-top:10px}
+#status{margin-top:10px;font-size:12px}
+code{word-break:break-all}
+</style></head>
+<body>
+  <h3 style="margin:0 0 6px">Omarchy Remote Bridge</h3>
+  <div class="small">Local-only. Connects a YouTube/YouTube Music tab to your Omarchy Remote server on the same machine/LAN. No passwords stored.</div>
+  <label>Server base URL</label>
+  <input id="baseUrl" placeholder="https://<LAN-IP>:5000">
+  <label>Extension token (from <code>GET /api/bridge/token</code> on laptop localhost)</label>
+  <input id="token" placeholder="paste token">
+  <button id="save">Save</button>
+  <div id="status"></div>
+  <script src="popup.js"></script>
+</body></html>

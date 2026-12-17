@@ -1,0 +1,43 @@
+{
+  "name": "omarchy-remote",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-network-only phone remote for Omarchy Linux (Jade Horse dashboard for media, volume, apps, and power controls).",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "gen-cert": "bash scripts/gen-cert.sh",
+    "pair-code": "node scripts/show-pair-code.js",
+    "revoke": "node scripts/revoke-device.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.1"
+  },
+  "license": "MIT",
+  "author": "ash-cod3s <ash.bscodes@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ash-cod3s/omarchy-remote.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ash-cod3s/omarchy-remote/issues"
+  },
+  "homepage": "https://github.com/ash-cod3s/omarchy-remote#readme",
+  "keywords": [
+    "omarchy",
+    "linux",
+    "arch-linux",
+    "hyprland",
+    "remote-control",
+    "mpris",
+    "local-network",
+    "self-hosted",
+    "dashboard"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

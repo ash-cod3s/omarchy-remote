@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Omarchy Remote Music Bridge",
+  "version": "0.1.0",
+  "description": "Local-only bridge between Brave media tabs and Omarchy Remote (localhost). No passwords stored.",
+  "permissions": ["tabs", "storage", "scripting", "activeTab"],
+  "host_permissions": [
+    "https://127.0.0.1:5000/*",
+    "https://192.168.*.*:5000/*",
+    "https://10.*.*.*:5000/*",
+    "https://172.16.*.*:5000/*",
+    "https://172.17.*.*:5000/*",
+    "https://172.18.*.*:5000/*",
+    "https://172.19.*.*:5000/*",
+    "https://172.2*.*.*:5000/*",
+    "https://172.30.*.*:5000/*",
+    "https://172.31.*.*:5000/*",
+    "https://music.youtube.com/*",
+    "https://www.youtube.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Omarchy Remote Music Bridge", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://music.youtube.com/*", "https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

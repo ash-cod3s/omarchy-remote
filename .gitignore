@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Runtime/local state (NEVER commit)
+data/
+certs/
+*.log
+*.pid
+*.sqlite
+*.db
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Backups / temp
+*.bak
+*.backup
+*.tmp
+.release-prep-backup/
+
+# Local service/runtime artifacts
+runtime.json

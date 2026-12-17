@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#17251F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Omarchy Remote</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.5c2-1 3.5-3 4.5-6 1.5 2 3 3 5.5 3.5 1.5.3 2.7 1 3.5 2.2.8 1.2.8 2.7.2 4.1-.8 1.8-2.5 2.7-4.7 2.7H9.5c-2.8 0-4.7-1.7-4.5-4.2.1-1 .5-1.8 1-2.3Z"/>
+            <path d="M9 10c.4 1.4 1.2 2.4 2.7 3.2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Omarchy <span>Remote</span></div>
+          <div class="brand-sub" id="brandSub">Jade Horse • local control</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill pill-status" id="connPill" title="Connection status">
+          <span class="dot" id="connDot"></span>
+          <span id="connLabel">Connecting</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Pairing screen -->
+    <main class="screen screen-pair" id="pairScreen">
+      <section class="panel hero-panel">
+        <p class="eyebrow">Phone pairing</p>
+        <h1>Control your laptop,<br><span class="jade">from the couch.</span></h1>
+        <p class="lead">Pair this phone once with your Omarchy laptop. After that, you can control music, volume, apps, and power from your local Wi-Fi.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Enter pairing code</h2>
+          <p class="muted">Generate a code on the laptop, then enter it here. The code expires in 10 minutes.</p>
+        </div>
+        <div class="pair-form">
+          <label class="field-label" for="pairCode">6-digit code</label>
+          <input id="pairCode" class="input code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" />
+          <label class="field-label" for="deviceName">Device name (optional)</label>
+          <input id="deviceName" class="input" maxlength="60" placeholder="My Android phone" />
+          <button class="btn btn-primary" id="pairBtn">
+            <span class="btn-icon">⟶</span>
+            Pair this phone
+          </button>
+          <div class="form-msg" id="pairMsg" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="panel subtle">
+        <div class="panel-header compact">
+          <h3>On the laptop</h3>
+        </div>
+        <ol class="steps">
+          <li><span class="step-num">1</span><span>Run <code>omarchy-remote pair</code> in a terminal (or <code>node ~/omarchy-remote/scripts/show-pair-code.js</code>).</span></li>
+          <li><span class="step-num">2</span><span>Enter the 6-digit code here within 10 minutes.</span></li>
+          <li><span class="step-num">3</span><span>This phone stays paired until you revoke it.</span></li>
+        </ol>
+        <p class="muted small mt-12">This remote only works on your local network (192.168.1.x). It is not exposed to the internet.</p>
+      </section>
+    </main>
+
+    <!-- Main dashboard -->
+    <main class="screen screen-main hidden" id="mainScreen">
+      <section class="panel status-panel">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Laptop</p>
+            <h2 id="hostName">omarchy</h2>
+          </div>
+          <div class="status-badge" id="laptopBadge">
+            <span class="dot dot-ok" id="laptopDot"></span>
+            <span id="laptopBadgeText">Online</span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon" aria-hidden="true">🔋</span>
+              <span class="stat-label">Battery</span>
+            </div>
+            <div class="stat-value" id="batteryValue">—</div>
+            <div class="stat-sub" id="batterySub">—</div>
+            <div class="meter"><div class="meter-fill" id="batteryMeter" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon" aria-hidden="true">◔</span>
+              <span class="stat-label">CPU</span>
+            </div>
+            <div class="stat-value" id="cpuValue">—</div>
+            <div class="stat-sub" id="cpuSub">usage</div>
+            <div class="meter"><div class="meter-fill" id="cpuMeter" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon" aria-hidden="true">▦</span>
+              <span class="stat-label">Memory</span>
+            </div>
+            <div class="stat-value" id="ramValue">—</div>
+            <div class="stat-sub" id="ramSub">—</div>
+            <div class="meter"><div class="meter-fill" id="ramMeter" style="width:0%"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <span class="stat-icon" aria-hidden="true">◍</span>
+              <span class="stat-label">Wi-Fi</span>
+            </div>
+            <div class="stat-value stat-value-sm" id="wifiValue">—</div>
+            <div class="stat-sub" id="wifiSub">—</div>
+            <div class="meter"><div class="meter-fill meter-soft" id="wifiMeter" style="width:0%"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Now playing -->
+      <section class="panel media-panel">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Now playing</p>
+            <h2>Music</h2>
+          </div>
+          <div class="player-chip" id="playerChip">No player</div>
+        </div>
+
+        <div class="now-playing">
+          <div class="art-wrap">
+            <div class="art" id="artBox">
+              <div class="art-placeholder" id="artPlaceholder">
+                <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M9 18V5l10-2v13"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="16" r="2"></circle>
+                </svg>
+              </div>
+              <img id="artImg" alt="" class="art-img hidden" />
+            </div>
+          </div>
+          <div class="track-meta">
+            <div class="track-title-row">
+              <div class="track-title" id="trackTitle">Nothing playing</div>
+              <div class="track-menu-wrap">
+                <button class="btn-icon-round btn-icon-small" id="trackMenuBtn" aria-label="Track options" title="Track options">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
+                <div class="track-menu hidden" id="trackMenu">
+                  <button class="track-menu-item" id="copyTrackLinkBtn">Copy track link</button>
+                  <div class="track-menu-note" id="trackMenuNote">“Add to playlist” is unavailable: Brave/YouTube Music doesn’t expose playlist editing via MPRIS, and no reliable local control channel is configured.</div>
+                </div>
+              </div>
+            </div>
+            <div class="track-artist" id="trackArtist">Start music on Brave or VLC</div>
+            <div class="track-album" id="trackAlbum">&nbsp;</div>
+            <div class="track-status-row">
+              <span class="play-state" id="playState">Stopped</span>
+              <span class="track-time" id="trackTime">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="media-progress">
+          <div class="media-progress-bar"><div class="media-progress-fill" id="mediaProgressFill"></div></div>
+          <div class="media-progress-meta">
+            <span id="mediaElapsed">0:00</span>
+            <span id="mediaDuration">0:00</span>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button class="btn-icon-round" id="seekBackBtn" aria-label="Seek back 10 seconds" title="Back 10s">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 5V1L7 6l5 5V7a6 6 0 1 0 5.2 9.2l1.7 1A8 8 0 1 1 12 5z"/><text x="8.2" y="16" font-size="5.5" font-weight="700" fill="currentColor">10</text></svg>
+          </button>
+          <button class="btn-icon-round" id="prevBtn" aria-label="Previous track" title="Previous">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6 5h2v14H6zm3.5 7 9.5 7V5z"/></svg>
+          </button>
+          <button class="btn-icon-round btn-icon-primary" id="playPauseBtn" aria-label="Play or pause" title="Play/Pause">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" id="playPauseIcon"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="btn-icon-round" id="nextBtn" aria-label="Next track" title="Next">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M16 5h2v14h-2zM5 19l9.5-7L5 5z"/></svg>
+          </button>
+          <button class="btn-icon-round" id="seekFwdBtn" aria-label="Seek forward 10 seconds" title="Forward 10s">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 5V1l5 5-5 5V7c3.31 0 6 2.69 6 6a6 6 0 1 1-11.2-3.2l-1.7-1A8 8 0 1 0 12 5z"/><text x="8.2" y="16" font-size="5.5" font-weight="700" fill="currentColor">10</text></svg>
+          </button>
+        </div>
+
+        <div class="player-select-wrap" id="playerSelectWrap">
+          <label class="field-label" for="playerSelect">Active player</label>
+          <select id="playerSelect" class="input select"></select>
+        </div>
+      </section>
+
+      <!-- Volume -->
+      <section class="panel">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Sound</p>
+            <h2>Volume</h2>
+          </div>
+          <button class="btn btn-ghost" id="muteBtn">Mute</button>
+        </div>
+        <div class="volume-wrap">
+          <div class="volume-readout">
+            <span class="volume-percent" id="volumePercent">—%</span>
+            <span class="muted" id="volumeLabel">System output</span>
+          </div>
+          <input type="range" min="0" max="100" value="0" class="slider" id="volumeSlider" />
+          <div class="volume-scale"><span>0</span><span>50</span><span>100</span></div>
+        </div>
+      </section>
+
+      <!-- Apps -->
+      <section class="panel">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Apps</p>
+            <h2>Quick launch</h2>
+          </div>
+          <span class="muted small">Approved apps only</span>
+        </div>
+        <div class="apps-grid" id="appsGrid">
+          <!-- filled by JS -->
+        </div>
+      </section>
+
+      <!-- Live Activity -->
+      <section class="panel">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">System</p>
+            <h2>Live activity</h2>
+          </div>
+          <span class="chip chip-muted" id="activityNet">—</span>
+        </div>
+        <div class="activity-list" id="activityList">
+          <div class="muted small">No notable activity detected.</div>
+        </div>
+      </section>
+
+      <!-- Network -->
+      <section class="panel">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Connectivity</p>
+            <h2>Local network access</h2>
+          </div>
+          <span class="chip chip-muted">Local only</span>
+        </div>
+        <div class="connect-grid">
+          <div class="connect-card">
+            <div class="connect-label">Local connection</div>
+            <div class="connect-value" id="localConnValue"><span class="dot dot-ok"></span><span>Connected</span></div>
+            <div class="connect-sub" id="localConnSub">Same Wi-Fi / hotspot</div>
+          </div>
+          <div class="connect-card">
+            <div class="connect-label">Laptop</div>
+            <div class="connect-value" id="laptopConnValue"><span class="dot dot-ok"></span><span>Online</span></div>
+            <div class="connect-sub" id="laptopConnSub">This device</div>
+          </div>
+        </div>
+        <div class="info-list mt-12">
+          <div class="info-row"><span class="info-key">Local URL</span><span class="info-val" id="localUrlValue">—</span></div>
+          <div class="info-row"><span class="info-key">Access mode</span><span class="info-val">Private LAN only (no cloud/Tailscale)</span></div>
+        </div>
+        <p class="muted small mt-12">Works on home Wi-Fi, office Wi-Fi, or phone hotspot when both devices share the same private network. No internet exposure.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Network</p>
+            <h2>Wi-Fi details</h2>
+          </div>
+          <span class="chip chip-muted">Read-only</span>
+        </div>
+        <div class="info-list">
+          <div class="info-row"><span class="info-key">Wi-Fi</span><span class="info-val" id="netSsid">—</span></div>
+          <div class="info-row"><span class="info-key">Interface</span><span class="info-val" id="netIface">—</span></div>
+          <div class="info-row"><span class="info-key">Laptop IP</span><span class="info-val" id="netIp">—</span></div>
+          <div class="info-row"><span class="info-key">Gateway</span><span class="info-val" id="netGateway">—</span></div>
+          <div class="info-row"><span class="info-key">Signal</span><span class="info-val" id="netSignal">—</span></div>
+        </div>
+        <p class="muted small mt-12">Network settings are intentionally read-only in this release.</p>
+      </section>
+
+      <!-- Power -->
+      <section class="panel panel-danger">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Power</p>
+            <h2>System actions</h2>
+          </div>
+        </div>
+        <p class="muted small mb-14">These control the real laptop. Restart and shutdown ask for confirmation. <strong>Power on after shutdown is not possible</strong> from software alone (Wake-on-LAN needs special hardware/network support and is not enabled here).</p>
+        <div class="power-grid">
+          <button class="btn btn-power" data-power="suspend">
+            <span class="power-title">Suspend</span>
+            <span class="power-desc">Sleep now, wake with power button</span>
+          </button>
+          <button class="btn btn-power btn-power-warn" data-power="restart">
+            <span class="power-title">Restart</span>
+            <span class="power-desc">Reboots the laptop</span>
+          </button>
+          <button class="btn btn-power btn-power-danger" data-power="shutdown">
+            <span class="power-title">Shutdown</span>
+            <span class="power-desc">Full power off (no remote wake)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Terminal placeholder / future -->
+      <section class="panel subtle">
+        <div class="panel-header row">
+          <div>
+            <p class="eyebrow">Coming later</p>
+            <h2>Terminal & full desktop</h2>
+          </div>
+          <span class="chip chip-muted">Not enabled</span>
+        </div>
+        <p class="muted small">Terminal access and full Wayland desktop control are intentionally not exposed in this first release. The backend is structured so they can be added later behind the same pairing/auth layer.</p>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-left">
+          <span class="muted small" id="footerMeta">Omarchy Remote</span>
+        </div>
+        <div class="footer-right">
+          <button class="btn btn-ghost btn-small" id="refreshBtn">Refresh</button>
+          <button class="btn btn-ghost btn-small" id="logoutBtn">Unpair this phone</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Confirm modal -->
+  <div class="modal-overlay hidden" id="modalOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <p class="eyebrow" id="modalEyebrow">Confirm action</p>
+      <h3 id="modalTitle">Are you sure?</h3>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-confirm-wrap hidden" id="modalConfirmWrap">
+        <label class="field-label" for="modalConfirmInput" id="modalConfirmLabel">Type to confirm</label>
+        <input id="modalConfirmInput" class="input" placeholder="" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="modalCancel">Cancel</button>
+        <button class="btn btn-danger-solid" id="modalOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

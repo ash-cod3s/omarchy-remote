@@ -1,0 +1,29 @@
+[Unit]
+Description=Omarchy Remote (local LAN phone controller)
+After=graphical-session.target network-online.target
+Wants=network-online.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+# Set this to the absolute path of your omarchy-remote checkout
+WorkingDirectory=%h/omarchy-remote
+ExecStart=/usr/bin/node %h/omarchy-remote/server/index.js
+Restart=on-failure
+RestartSec=3
+Environment=NODE_ENV=production
+Environment=HOME=%h
+Environment=XDG_RUNTIME_DIR=%t
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=%t/bus
+Environment=WAYLAND_DISPLAY=wayland-1
+# Optional: set if Hyprland-specific environment is needed on your system
+# Environment=HYPRLAND_INSTANCE_SIGNATURE=
+# Optional: enable experimental local browser-extension bridge (disabled by default)
+# Environment=OMARCHY_REMOTE_ENABLE_BRIDGE=true
+
+# No root privileges. Run as the logged-in desktop user (user service).
+NoNewPrivileges=true
+PrivateTmp=false
+
+[Install]
+WantedBy=default.target
