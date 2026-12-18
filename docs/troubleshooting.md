@@ -9,6 +9,11 @@
   bash scripts/omarchy-remote logs
   ```
 - Confirm the URL uses the current LAN IP: `bash scripts/omarchy-remote url`
+- If the service is healthy but the phone says "site can't be reached", refresh stale LAN device mappings (ARP):
+  ```bash
+  bash scripts/omarchy-remote fix-network
+  ```
+  Or refresh just the phone's IP (faster): `bash scripts/omarchy-remote fix-network 192.168.1.2`
 - If firewall is enabled, allow only private LAN ranges to TCP 5000:
   ```bash
   sudo bash scripts/install-firewall-rule.sh
@@ -18,6 +23,7 @@
 
 The app uses a local self-signed certificate.
 - Accept the warning on first use (trusted local network only), or install the local cert.
+- Phones using randomized private Wi-Fi MAC addresses can leave stale mappings. Disable "Private Wi-Fi Address" for this network on the phone to prevent it.
 - If LAN IP changed, regenerate cert:
   ```bash
   rm -f certs/server.crt certs/server.key certs/openssl.cnf

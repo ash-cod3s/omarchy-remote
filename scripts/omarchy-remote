@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_SRC="${BASH_SOURCE[0]}"
+SCRIPT_SRC="$(readlink -f "$SCRIPT_SRC" 2>/dev/null || echo "$SCRIPT_SRC")"
+ROOT="$(cd "$(dirname "$SCRIPT_SRC")/.." && pwd)"
 PORT="${OMARCHY_REMOTE_PORT:-5000}"
 SERVICE="omarchy-remote.service"
 RUNTIME_FILE="$ROOT/data/runtime.json"
@@ -178,6 +180,44 @@ cmd_url() {
   echo "$(local_base_url)"
 }
 
+cmd_fix_network() {
+  local target="${1:-}"
+  local ip iface prefix
+  ip=$(local_ip)
+  iface=$(ip -4 route show default 2>/dev/null | awk '/default/ {print $5; exit}')
+  prefix=$(echo "$ip" | awk -F. '{print $1"."$2"."$3}')
+
+  local neigh_cmd=()
+  if [[ -n "$iface" ]]; then neigh_cmd=(ip neigh show dev "$iface"); else neigh_cmd=(ip neigh show); fi
+
+  local before after repaired
+  before=$("${neigh_cmd[@]}" 2>/dev/null | awk '$NF=="FAILED" {print $1}' | sort)
+
+  echo "Omarchy Remote — refresh LAN device mappings"
+  echo "  LAN IP:    ${ip}"
+  echo "  Interface: ${iface:-auto}"
+  if [[ -n "$target" ]]; then
+    echo "  Refreshing ${target} ..."
+    ping -c 1 -W 1 "$target" >/dev/null 2>&1 || true
+  else
+    echo "  Refreshing ${prefix}.1-254 ..."
+    for i in $(seq 1 254); do
+      ping -c 1 -W 1 "${prefix}.${i}" >/dev/null 2>&1 &
+    done
+    wait
+  fi
+
+  after=$("${neigh_cmd[@]}" 2>/dev/null | awk '$NF=="REACHABLE" {print $1}' | sort)
+  repaired=$(comm -12 <(echo "$before") <(echo "$after") | tr '\n' ' ')
+  if [[ -n "$repaired" ]]; then
+    echo "  Repaired:  ${repaired}"
+  else
+    echo "  Repaired:  none (mappings were already healthy)"
+  fi
+  echo
+  echo "Done. Retry $(local_base_url) on your phone."
+}
+
 cmd_revoke() {
   local target="${1:---all}"
   node "$ROOT/scripts/revoke-device.js" "$target"
@@ -198,12 +238,15 @@ Usage:
   omarchy-remote pair [--force]
   omarchy-remote url
   omarchy-remote revoke [--all|<device-id>]
+  omarchy-remote fix-network [phone-ip]
   omarchy-remote logs
 
 Notes:
   - Binds to the current LAN IP and serves HTTPS on port ${PORT}.
   - Designed for same Wi-Fi / phone hotspot (private LAN only).
   - No cloud relay, no public exposure, no Tailscale integration.
+  - fix-network refreshes stale LAN device mappings (ARP) if the phone
+    says "site can't be reached" while the service is healthy.
 EOF
 }
 
@@ -214,6 +257,7 @@ case "$cmd" in
   pair) cmd_pair "$@" ;;
   url) cmd_url ;;
   revoke) cmd_revoke "${1:---all}" ;;
+  fix-network) cmd_fix_network "$@" ;;
   logs) cmd_logs ;;
   help|-h|--help) cmd_help ;;
   *) echo "Unknown command: $cmd"; cmd_help; exit 1 ;;
